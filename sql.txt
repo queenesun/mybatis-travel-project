@@ -1,0 +1,44 @@
+CREATE DATABASE travel_db;
+USE travel_db;
+
+-- travel 테이블 생성
+CREATE TABLE travel (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	name VARCHAR(100) NOT NULL comment '여행지 이름',
+	location VARCHAR(100) NOT NULL comment '여행지 위치',
+	rating INT comment '평점(1~5)',
+	description TEXT comment '설명'
+);
+
+SELECT * FROM travel;
+
+SHOW TABLES;
+
+-- Review 테이블 생성
+CREATE TABLE review (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    travel_id INT NOT NULL COMMENT '여행지 ID (FK)',
+    comment TEXT NOT NULL COMMENT '리뷰 내용',
+    score INT NOT NULL COMMENT '평점 (1-5)',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP() COMMENT '작성일',
+    FOREIGN KEY (travel_id) REFERENCES travel(id) ON DELETE CASCADE
+);
+
+SELECT * FROM review;
+
+-- Category 테이블 생성
+CREATE TABLE category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL COMMENT '카테고리 이름'
+);
+
+-- travel과 중간 테이블의 관계 = 1:N
+-- Travel_Category 중간 테이블 생성 (N:M 관계)
+CREATE TABLE travel_category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    travel_id INT NOT NULL COMMENT '여행지 ID (FK)',
+    category_id INT NOT NULL COMMENT '카테고리 ID (FK)',
+    FOREIGN KEY (travel_id) REFERENCES travel(id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_travel_category (travel_id, category_id)  -- 중복 방지
+);

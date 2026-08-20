@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.mybatisproject.mapper.TravelMapper">
+
+    <!-- 여기에 매퍼 작성 -->
+    <!-- 전체 조회 쿼리 -->
+    <select id="findAll" resultType="TravelDto">
+        SELECT
+            id,
+            name,
+            location,
+            rating,
+            description
+        FROM travel
+        ORDER BY id DESC
+    </select>
+
+    <!-- 상세 조회 쿼리 -->
+    <select id="findById" resultType="TravelDto">
+        SELECT
+            id,
+            name,
+            location,
+            rating,
+            description
+        FROM travel
+        WHERE id = #{id}
+    </select>
+
+    <!-- 생성 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO travel (
+            name,
+            location,
+            rating,
+            description
+        ) VALUES (
+            #{name},
+            #{location},
+            #{rating},
+            #{description}
+        )
+    </insert>
+
+    <!-- 수정 -->
+    <update id="update">
+        UPDATE travel
+        SET name = #{name},
+            location = #{location},
+            rating = #{rating},
+            description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="delete">
+        DELETE FROM travel
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 동적 검색 쿼리 -->
+    <select id="searchTravels" resultType="TravelDto">
+        SELECT
+            id,
+            name,
+            location,
+            rating,
+            description
+        FROM travel t
+        LEFT JOIN travel_category tc ON t.id = tc.travel_id
+        <where>
+            <!-- 지역 필터 -->
+            <if test="location != null and location != ''">
+                AND t.location = #{location}
+            </if>
+
+            <!-- 최소 평점 -->
+            <if test="minRating != null">
+                <!-- AND t.rating >= #{minRating} --> <!-- 얜 이대로(>=) 써도 되는데 보통 아래처럼(&gt;=) 씀. -->
+                AND t.rating &gt;= #{minRating}
+            </if>
+
+            <!-- 최대 평점 -->
+            <if test="maxRating != null">
+                <!-- AND t.rating <= #{maxRating} --> <!-- `<=` ERROR! xml 태그(<)라서 오류남. -->
+                AND t.rating &lt;= #{maxRating}
+            </if>
+
+            <!-- 카테고리 리스트 IN 조건 -->
+            <if test="categoryIds != null and categoryIds.size() > 0">
+                AND tc.category_id IN
+                <foreach collection="categoryIds"
+                         item="cid"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{cid}
+                </foreach>
+            </if>
+
+            <!-- 정렬 선택 -->
+            <choose>
+                <when test="sort == 'rating'">
+                    ORDER BY t.rating DESC <!-- 평점순 -->
+                </when>
+                <when test="sort == 'name'">
+                    ORDER BY t.name ASC <!-- 이름순 -->
+                </when>
+                <otherwise>
+                    ORDER BY t.id DESC <!-- 최신순 -->
+                </otherwise>
+            </choose>
+
+
+        </where>
+    </select>
+</mapper>

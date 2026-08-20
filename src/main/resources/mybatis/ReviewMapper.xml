@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.mybatisproject.mapper.ReviewMapper">
+
+    <!-- 상세 리뷰 조회 -->
+    <select id="findById" resultType="ReviewDto">
+        SELECT
+            id,
+            travel_id AS travelId,
+            comment,
+            score,
+            created_at AS createdAt
+        FROM review
+        WHERE id = #{id}
+    </select>
+
+    <!-- 특정 여행지의 전체 리뷰 조회 (1:N 관계) -->
+    <select id="findByTravelId" resultType="ReviewDto">
+        SELECT
+            id,
+            travel_id AS travelId,
+            comment,
+            score,
+            created_at AS createdAt
+        FROM review
+        WHERE travel_id = #{travelId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 리뷰 생성 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (travel_id, comment, score)
+        VALUES (#{travelId}, #{comment}, #{score})
+    </insert>
+
+    <!-- 리뷰 수정 -->
+    <update id="update">
+        UPDATE review
+        SET comment = #{comment},
+            score = #{score}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 리뷰 삭제 -->
+    <delete id="delete">
+        DELETE FROM review
+        WHERE id = #{id}
+    </delete>
+
+</mapper>
